@@ -40,6 +40,16 @@ describe GoodJob do
       described_class.shutdown
     end
 
+    it 'restarts all capsule instances with a positive timeout' do
+      capsule = GoodJob::Capsule.new(configuration: configuration)
+      capsule.start
+
+      expect { described_class.restart(timeout: 5) }.not_to change(capsule, :running?).from(true)
+      expect(capsule).not_to be_shutdown
+
+      described_class.shutdown
+    end
+
     context 'when in webserver but not in async mode' do
       before do
         allow(described_class.configuration).to receive_messages(execution_mode: :external, in_webserver?: true)

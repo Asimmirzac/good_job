@@ -60,6 +60,17 @@ RSpec.describe GoodJob::MultiScheduler do
     end
   end
 
+  describe '#restart' do
+    it 'restarts every scheduler with a positive timeout' do
+      multi_scheduler = described_class.from_configuration(GoodJob::Configuration.new({ queues: 'mice:1;elephant:1' }))
+
+      multi_scheduler.restart(timeout: 5)
+      expect(multi_scheduler.schedulers).to all(have_attributes(shutdown?: false))
+    ensure
+      multi_scheduler&.shutdown
+    end
+  end
+
   describe '#create_thread' do
     let(:multi_scheduler) { described_class.new([scheduler_1, scheduler_2]) }
     let(:scheduler_1) { instance_double(GoodJob::Scheduler, create_thread: nil) }
